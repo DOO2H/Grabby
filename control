@@ -1,0 +1,10 @@
+Package: com.grabby.tweak
+Name: Grabby
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Modern Safari media sniffer, HLS/DASH/MP4 high-speed downloader, TS/MP4 remuxer, subtitle handler, and auto-saver for Dopamine Rootless & RootHide (iOS 15-16+).
+Maintainer: Grabby
+Author: Grabby
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader
+Recommends: ffmpeg

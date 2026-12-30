@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>إعدادات Grabby الرئيسية</string>
+			<key>footerText</key>
+			<string>التقاط تلقائي للفيديوهات والصوتيات والترجمات من سفاري وتحميلها بأقصى سرعة مع دعم التحويل إلى TS و MP4.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.grabby.tweak</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>تفعيل أداة Grabby</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.grabby.tweak</string>
+			<key>key</key>
+			<string>autoDownloadSubtitles</string>
+			<key>label</key>
+			<string>تحميل الترجمة تلقائياً عند توفرها</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.grabby.tweak</string>
+			<key>key</key>
+			<string>ignoreShortClips</string>
+			<key>label</key>
+			<string>تجاهل الإعلانات والمقاطع أقل من 5 ثوانٍ</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>الأداء والاتصالات المتزامنة</string>
+			<key>footerText</key>
+			<string>عدد الاتصالات المتزامنة لمقاطع M3U8 وأجزاء MP4 (الافتراضي 6 لأقصى سرعة واستقرار).</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>6</integer>
+			<key>defaults</key>
+			<string>com.grabby.tweak</string>
+			<key>key</key>
+			<string>parallelConnections</string>
+			<key>min</key>
+			<integer>2</integer>
+			<key>max</key>
+			<integer>8</integer>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>المواقع المستثناة</string>
+			<key>footerText</key>
+			<string>أدخل النطاقات مفصولة بفاصلة مثل: example.com, ads.net</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>defaults</key>
+			<string>com.grabby.tweak</string>
+			<key>key</key>
+			<string>blockedDomains</string>
+			<key>label</key>
+			<string>النطاقات</string>
+			<key>placeholder</key>
+			<string>example.com</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>الصيانة</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>action</key>
+			<string>clearTempCache</string>
+			<key>label</key>
+			<string>تنظيف الملفات المؤقتة</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>Grabby</string>
+</dict>
+</plist>
