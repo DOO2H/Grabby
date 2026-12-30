@@ -1,4 +1,5 @@
 #import "GRMediaItem.h"
+#import <math.h>
 
 @implementation GRQualityVariant
 @end

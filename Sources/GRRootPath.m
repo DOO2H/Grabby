@@ -72,10 +72,10 @@ typedef const char *(*gr_jbroot_fn)(const char *);
     NSFileManager *fm = [NSFileManager defaultManager];
 
     NSString *appDocs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-    NSArray<NSString *> *preferredPaths = @[
-        @"/var/mobile/Documents/Grabby",
-        [appDocs stringByAppendingPathComponent:@"Grabby"]
-    ];
+    NSMutableArray<NSString *> *preferredPaths = [NSMutableArray arrayWithObject:@"/var/mobile/Documents/Grabby"];
+    if (appDocs.length > 0) {
+        [preferredPaths addObject:[appDocs stringByAppendingPathComponent:@"Grabby"]];
+    }
 
     for (NSString *dir in preferredPaths) {
         if (!dir.length) continue;

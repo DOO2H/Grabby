@@ -10,7 +10,7 @@ on:
 jobs:
   build-rootless:
     name: Build Dopamine Rootless (.deb)
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
 
   build-roothide:
     name: Build Dopamine RootHide (.deb)
-    runs-on: macos-15
+    runs-on: macos-latest
     continue-on-error: true
     steps:
       - name: Checkout repository

@@ -167,16 +167,17 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
     return attrs;
 }
 
-+ (NSString *)resolveURL:(NSString *)relative againstBase:(NSURL *)baseURL {
++ (NSString *)resolveURL:(NSString *)relative againstBase:(nullable NSURL *)baseURL {
     if (!relative.length) return @"";
     if ([relative hasPrefix:@"http://"] || [relative hasPrefix:@"https://"]) {
         return relative;
     }
+    if (!baseURL) return relative;
     NSURL *resolved = [NSURL URLWithString:relative relativeToURL:baseURL];
     return resolved.absoluteString ?: relative;
 }
 
-+ (GRHLSParseResult *)parseM3U8Content:(NSString *)content baseURL:(NSURL *)baseURL {
++ (GRHLSParseResult *)parseM3U8Content:(NSString *)content baseURL:(nullable NSURL *)baseURL {
     GRHLSParseResult *result = [[GRHLSParseResult alloc] init];
     if (!content.length) return result;
 
@@ -211,8 +212,9 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
             NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
             NSString *type = [attrs[@"TYPE"] uppercaseString];
             NSString *uri = attrs[@"URI"];
-            if ([type isEqualToString:@"AUDIO"] && uri.length && attrs[@"GROUP-ID"].length) {
-                audioGroups[attrs[@"GROUP-ID"]] = [self resolveURL:uri againstBase:baseURL];
+            NSString *groupID = attrs[@"GROUP-ID"];
+            if ([type isEqualToString:@"AUDIO"] && uri.length && groupID.length) {
+                audioGroups[groupID] = [self resolveURL:uri againstBase:baseURL];
             } else if ([type isEqualToString:@"SUBTITLES"] && uri.length) {
                 GRSubtitleTrack *sub = [[GRSubtitleTrack alloc] init];
                 sub.label = attrs[@"NAME"] ?: attrs[@"LANGUAGE"] ?: @"ترجمة";
@@ -233,7 +235,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
             v.audioGroupID = attrs[@"AUDIO"];
             NSString *res = attrs[@"RESOLUTION"];
             if (res.length) {
-                NSArray *dims = [res componentsSeparatedByString:@"x"];
+                NSArray<NSString *> *dims = [res componentsSeparatedByString:@"x"];
                 if (dims.count == 2) {
                     v.width = [dims[0] integerValue];
                     v.height = [dims[1] integerValue];
@@ -252,8 +254,9 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 
         if ([line hasPrefix:@"#EXT-X-MAP:"]) {
             NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
-            if (attrs[@"URI"].length) {
-                result.initSegmentURL = [self resolveURL:attrs[@"URI"] againstBase:baseURL];
+            NSString *mapURI = attrs[@"URI"];
+            if (mapURI.length) {
+                result.mapSegmentURL = [self resolveURL:mapURI againstBase:baseURL];
             }
             continue;
         }
@@ -318,6 +321,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
         }
         NSString *text = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
         if (!text) text = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
+        if (!text) text = @"";
         NSURL *finalURL = response.URL ?: req.URL;
         GRHLSParseResult *parsed = [self parseM3U8Content:text baseURL:finalURL];
         if (completion) completion(parsed, nil);

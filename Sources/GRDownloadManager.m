@@ -6,6 +6,10 @@
 #import <UserNotifications/UserNotifications.h>
 #import <spawn.h>
 #import <sys/wait.h>
+#import <signal.h>
+#import <math.h>
+#import <stdlib.h>
+#import <string.h>
 
 extern char **environ;
 
@@ -15,8 +19,8 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 
 @interface GRTaskRuntime : NSObject
 @property (nonatomic, strong) GRDownloadTaskInfo *info;
-@property (nonatomic, assign) volatile BOOL paused;
-@property (nonatomic, assign) volatile BOOL cancelled;
+@property (atomic, assign) BOOL paused;
+@property (atomic, assign) BOOL cancelled;
 @property (nonatomic, strong) NSString *tempDir;
 @property (nonatomic, strong) NSMutableArray<NSURLSessionTask *> *activeURLTasks;
 @property (nonatomic, assign) NSTimeInterval lastTickTime;
@@ -239,7 +243,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 #pragma mark - Subtitle Download & VTT->SRT Conversion
 
 - (nullable NSString *)downloadSubtitleSync:(GRSubtitleTrack *)sub
-                                    headers:(NSDictionary *)headers
+                                    headers:(NSDictionary<NSString *, NSString *> *)headers
                                    filename:(NSString *)baseName
                                     tempDir:(NSString *)tempDir {
     NSMutableURLRequest *req = [self buildRequest:sub.url headers:headers];
@@ -280,7 +284,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
         if ([line containsString:@"-->"]) {
             if (inCue) [srt appendString:@"\n"];
             NSString *fixed = [line stringByReplacingOccurrencesOfString:@"." withString:@","];
-            NSArray *tokens = [fixed componentsSeparatedByString:@" "];
+            NSArray<NSString *> *tokens = [fixed componentsSeparatedByString:@" "];
             if (tokens.count >= 3) {
                 fixed = [NSString stringWithFormat:@"%@ %@ %@", tokens[0], tokens[1], tokens[2]];
             }
@@ -360,9 +364,9 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
     [self notifyUpdate];
 
     NSString *initPath = nil;
-    if (hls.initSegmentURL.length > 0) {
+    if (hls.mapSegmentURL.length > 0) {
         initPath = [rt.tempDir stringByAppendingPathComponent:@"init.mp4"];
-        [self downloadSingleFileWithRetry:hls.initSegmentURL headers:item.headers destPath:initPath runtime:rt maxRetries:4];
+        [self downloadSingleFileWithRetry:hls.mapSegmentURL headers:item.headers destPath:initPath runtime:rt maxRetries:4];
     }
 
     NSInteger maxConcurrent = [self parallelConnectionsLimit];
@@ -459,7 +463,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
                               runtime:rt];
 }
 
-- (nullable NSString *)downloadAudioHLSTrack:(NSString *)audioPlaylistURL headers:(NSDictionary *)headers runtime:(GRTaskRuntime *)rt {
+- (nullable NSString *)downloadAudioHLSTrack:(NSString *)audioPlaylistURL headers:(NSDictionary<NSString *, NSString *> *)headers runtime:(GRTaskRuntime *)rt {
     dispatch_semaphore_t sem = dispatch_semaphore_create(0);
     __block GRHLSParseResult *res = nil;
     [GRPlaylistParser fetchHLSSegmentsForURL:audioPlaylistURL headers:headers completion:^(GRHLSParseResult *r, NSError *e) {
@@ -486,7 +490,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 }
 
 - (BOOL)downloadSingleFileWithRetry:(NSString *)urlStr
-                            headers:(NSDictionary *)headers
+                            headers:(NSDictionary<NSString *, NSString *> *)headers
                            destPath:(NSString *)destPath
                             runtime:(GRTaskRuntime *)rt
                          maxRetries:(NSInteger)maxRetries {
@@ -655,10 +659,10 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 - (BOOL)downloadRangeStart:(long long)rangeStart
                        end:(long long)rangeEnd
                        url:(NSString *)urlStr
-                   headers:(NSDictionary *)headers
+                   headers:(NSDictionary<NSString *, NSString *> *)headers
                   destPath:(NSString *)destPath
                    runtime:(GRTaskRuntime *)rt {
-    long long currentOffset = 0;
+    __block long long currentOffset = 0;
     [[NSFileManager defaultManager] createFileAtPath:destPath contents:nil attributes:nil];
 
     for (NSInteger attempt = 0; attempt <= 5; attempt++) {

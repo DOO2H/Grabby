@@ -12,8 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSMutableArray<GRQualityVariant *> *variants;
 @property (nonatomic, strong) NSMutableArray<GRSubtitleTrack *> *subtitles;
 @property (nonatomic, strong) NSMutableArray<NSString *> *segmentURLs;
-@property (nonatomic, copy, nullable) NSString *initSegmentURL;
-- (nullable NSString *)initSegmentURL __attribute__((objc_method_family(none)));
+@property (nonatomic, copy, nullable) NSString *mapSegmentURL;
 @end
 
 @interface GRPlaylistParser : NSObject
@@ -25,7 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
                        headers:(NSDictionary<NSString *, NSString *> *)headers
                     completion:(void (^)(GRHLSParseResult * _Nullable result, NSError * _Nullable error))completion;
 
-+ (GRHLSParseResult *)parseM3U8Content:(NSString *)content baseURL:(NSURL *)baseURL;
++ (GRHLSParseResult *)parseM3U8Content:(NSString *)content baseURL:(nullable NSURL *)baseURL;
 
 + (NSURLSession *)internalSession;
 
