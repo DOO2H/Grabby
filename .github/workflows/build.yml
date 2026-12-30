@@ -10,7 +10,7 @@ on:
 jobs:
   build-rootless:
     name: Build Dopamine Rootless (.deb)
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,19 +19,35 @@ jobs:
         run: |
           brew install dpkg ldid
 
-      - name: Setup Theos & iOS SDK
+      - name: Setup Theos & Patched iOS SDK
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
           mkdir -p "$HOME/theos/sdks"
-          curl -L -o /tmp/sdks.zip https://github.com/theos/sdks/archive/refs/heads/master.zip
-          unzip -q /tmp/sdks.zip -d /tmp/sdks_extracted
-          cp -R /tmp/sdks_extracted/sdks-master/*.sdk "$HOME/theos/sdks/"
+          SDK_URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/theos/sdks/releases/latest | grep -oE 'https://[^"]+iPhoneOS16\.[0-9]+\.sdk\.tar\.xz' | head -n 1 || true)
+          if [ -n "$SDK_URL" ]; then
+            echo "Downloading patched SDK: $SDK_URL"
+            curl -fSL -o /tmp/ios-patched.sdk.tar.xz "$SDK_URL"
+            tar -xf /tmp/ios-patched.sdk.tar.xz -C "$HOME/theos/sdks"
+          else
+            rm -rf /tmp/sdks.zip /tmp/sdks_extracted
+            curl -fSL -o /tmp/sdks.zip https://github.com/theos/sdks/archive/refs/heads/master.zip
+            unzip -q /tmp/sdks.zip -d /tmp/sdks_extracted
+            cp -R /tmp/sdks_extracted/sdks-master/*.sdk "$HOME/theos/sdks/"
+          fi
+          ls -la "$HOME/theos/sdks"
+          SDK_VER=$(ls "$HOME/theos/sdks" | grep -oE 'iPhoneOS1[5-9]\.[0-9]+' | sed 's/iPhoneOS//' | sort -t. -k1,1n -k2,2n | tail -n 1 || true)
+          if [ -n "$SDK_VER" ]; then
+            echo "GRABBY_TARGET=iphone:clang:${SDK_VER}:15.0" >> $GITHUB_ENV
+          else
+            echo "GRABBY_TARGET=iphone:clang:latest:15.0" >> $GITHUB_ENV
+          fi
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Compile Grabby (Rootless)
         run: |
+          echo "Using TARGET=$GRABBY_TARGET"
           make clean || true
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless TARGET="$GRABBY_TARGET"
           ls -la packages/
 
       - name: Upload Rootless .deb Artifact
@@ -42,7 +58,7 @@ jobs:
 
   build-roothide:
     name: Build Dopamine RootHide (.deb)
-    runs-on: macos-15
+    runs-on: macos-latest
     continue-on-error: true
     steps:
       - name: Checkout repository
@@ -52,19 +68,35 @@ jobs:
         run: |
           brew install dpkg ldid
 
-      - name: Setup RootHide Theos & iOS SDK
+      - name: Setup RootHide Theos & Patched iOS SDK
         run: |
           git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos-roothide"
           mkdir -p "$HOME/theos-roothide/sdks"
-          curl -L -o /tmp/sdks.zip https://github.com/theos/sdks/archive/refs/heads/master.zip
-          unzip -q /tmp/sdks.zip -d /tmp/sdks_extracted
-          cp -R /tmp/sdks_extracted/sdks-master/*.sdk "$HOME/theos-roothide/sdks/"
+          SDK_URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/theos/sdks/releases/latest | grep -oE 'https://[^"]+iPhoneOS16\.[0-9]+\.sdk\.tar\.xz' | head -n 1 || true)
+          if [ -n "$SDK_URL" ]; then
+            echo "Downloading patched SDK: $SDK_URL"
+            curl -fSL -o /tmp/ios-patched.sdk.tar.xz "$SDK_URL"
+            tar -xf /tmp/ios-patched.sdk.tar.xz -C "$HOME/theos-roothide/sdks"
+          else
+            rm -rf /tmp/sdks.zip /tmp/sdks_extracted
+            curl -fSL -o /tmp/sdks.zip https://github.com/theos/sdks/archive/refs/heads/master.zip
+            unzip -q /tmp/sdks.zip -d /tmp/sdks_extracted
+            cp -R /tmp/sdks_extracted/sdks-master/*.sdk "$HOME/theos-roothide/sdks/"
+          fi
+          ls -la "$HOME/theos-roothide/sdks"
+          SDK_VER=$(ls "$HOME/theos-roothide/sdks" | grep -oE 'iPhoneOS1[5-9]\.[0-9]+' | sed 's/iPhoneOS//' | sort -t. -k1,1n -k2,2n | tail -n 1 || true)
+          if [ -n "$SDK_VER" ]; then
+            echo "GRABBY_TARGET=iphone:clang:${SDK_VER}:15.0" >> $GITHUB_ENV
+          else
+            echo "GRABBY_TARGET=iphone:clang:latest:15.0" >> $GITHUB_ENV
+          fi
           echo "THEOS=$HOME/theos-roothide" >> $GITHUB_ENV
 
       - name: Compile Grabby (RootHide)
         run: |
+          echo "Using TARGET=$GRABBY_TARGET"
           make clean || true
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide TARGET="$GRABBY_TARGET"
           ls -la packages/
 
       - name: Upload RootHide .deb Artifact

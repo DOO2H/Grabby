@@ -1,6 +1,6 @@
 THEOS_PACKAGE_SCHEME ?= rootless
-TARGET := iphone:clang:latest:15.0
-ARCHS = arm64 arm64e
+TARGET ?= iphone:clang:latest:15.0
+ARCHS ?= arm64 arm64e
 FINALPACKAGE = 1
 
 include $(THEOS)/makefiles/common.mk
@@ -18,7 +18,7 @@ Grabby_FILES = \
 	Sources/GRSheetViewController.m
 
 Grabby_CFLAGS = -fobjc-arc -ISources -Wno-deprecated-declarations -Wno-unused-variable
-Grabby_FRAMEWORKS = UIKit Foundation WebKit AVFoundation Photos UserNotifications CoreMedia
+Grabby_FRAMEWORKS = UIKit Foundation WebKit AVFoundation Photos UserNotifications CoreMedia CoreFoundation CoreGraphics QuartzCore
 Grabby_LIBRARIES =
 
 include $(THEOS_MAKE_PATH)/tweak.mk

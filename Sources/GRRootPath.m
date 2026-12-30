@@ -17,9 +17,9 @@ typedef const char *(*gr_jbroot_fn)(const char *);
     NSString *normalized = [relativePath hasPrefix:@"/"] ? relativePath : [@"/" stringByAppendingString:relativePath];
 
 #if GR_HAS_ROOTHIDE_HEADER
-    const char *resolved = jbroot(normalized.UTF8String);
-    if (resolved) {
-        return [NSString stringWithUTF8String:resolved];
+    NSString *resolved = jbroot(normalized);
+    if (resolved.length > 0) {
+        return resolved;
     }
 #else
     static gr_jbroot_fn dynamic_jbroot = NULL;
