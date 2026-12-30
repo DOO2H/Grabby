@@ -191,7 +191,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
         if (!line.length) continue;
 
         if ([line hasPrefix:@"#EXT-X-KEY:"]) {
-            NSDictionary *attrs = [self parseHLSAttributes:line];
+            NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
             NSString *method = [attrs[@"METHOD"] uppercaseString] ?: @"";
             NSString *keyformat = [attrs[@"KEYFORMAT"] lowercaseString] ?: @"";
             NSString *uri = [attrs[@"URI"] lowercaseString] ?: @"";
@@ -208,7 +208,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
         }
 
         if ([line hasPrefix:@"#EXT-X-MEDIA:"]) {
-            NSDictionary *attrs = [self parseHLSAttributes:line];
+            NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
             NSString *type = [attrs[@"TYPE"] uppercaseString];
             NSString *uri = attrs[@"URI"];
             if ([type isEqualToString:@"AUDIO"] && uri.length && attrs[@"GROUP-ID"].length) {
@@ -226,7 +226,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
 
         if ([line hasPrefix:@"#EXT-X-STREAM-INF:"]) {
             result.isMasterPlaylist = YES;
-            NSDictionary *attrs = [self parseHLSAttributes:line];
+            NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
             GRQualityVariant *v = [[GRQualityVariant alloc] init];
             v.bandwidth = [attrs[@"BANDWIDTH"] longLongValue];
             v.codecs = attrs[@"CODECS"];
@@ -251,7 +251,7 @@ static NSString *const kGRInternalHeaderKey = @"X-Grabby-Internal";
         }
 
         if ([line hasPrefix:@"#EXT-X-MAP:"]) {
-            NSDictionary *attrs = [self parseHLSAttributes:line];
+            NSDictionary<NSString *, NSString *> *attrs = [self parseHLSAttributes:line];
             if (attrs[@"URI"].length) {
                 result.initSegmentURL = [self resolveURL:attrs[@"URI"] againstBase:baseURL];
             }
