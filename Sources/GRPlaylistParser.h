@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) NSMutableArray<GRSubtitleTrack *> *subtitles;
 @property (nonatomic, strong) NSMutableArray<NSString *> *segmentURLs;
 @property (nonatomic, copy, nullable) NSString *initSegmentURL;
+- (nullable NSString *)initSegmentURL __attribute__((objc_method_family(none)));
 @end
 
 @interface GRPlaylistParser : NSObject
