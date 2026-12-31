@@ -1,22 +1,88 @@
-# Grabby — أداة التقاط وتحميل الفيديوهات لسفاري (iOS 15 – 16.6 | Dopamine Rootless & RootHide)
+# Grabby
 
-أداة جيلبريك متكاملة لمتصفح **Safari** بتصميم عصري تعمل كبديل متقدم لـ **Web Video Caster**.
+A Safari media sniffer and downloader tweak for jailbroken iOS 15–16 (Dopamine rootless and roothide). It detects videos, audio and subtitles on web pages, lets you pick quality and format, and downloads them with multiple connections into the Files app or Photos.
 
-## الميزات الرئيسية
-- **التقاط تلقائي متعدد الطبقات:** حقن JavaScript داخل الصفحة الرئيسية وكافة إطارات `iframes` (اعتراض `fetch`, `XHR`, `<video>`, `<audio>`, `<track>`) مع مراقبة الشبكة الأصلية `NSURLSession` لتمرير `Referer` و `User-Agent` تلقائياً.
-- **دعم الصيغ:** `MP4`, `HLS (.m3u8)`, `DASH (.mpd)`, `WEBM`, `MKV`, `MOV`، ملفات الصوت، وملفات الترجمة `.vtt` و `.srt` (مع تحويل تلقائي من VTT إلى SRT).
-- **فرز الجودات والأحجام والمدة:** قراءة قوائم `Master Playlist` وعرض الدقة (`1080p`, `720p`, ...)، المدة الزمنية، والحجم التقريبي قبل التحميل.
-- **تعديل الاسم ونسخ الرابط:** إمكانية تعديل اسم الفيديو قبل التحميل، ونسخ الرابط المباشر أو أمر `FFmpeg` / `cURL` شاملاً الـ Headers، أو التشغيل المباشر في `VLC` / `Infuse` / `nPlayer`.
-- **أقصى سرعة وثبات للاتصال:** تحميل متعدد الاتصالات (2 إلى 8 اتصالات متزامنة) لمقاطع HLS وأجزاء MP4، مع **إعادة محاولة تلقائية (Auto-Retry)**، وإيقاف مؤقت/استئناف، وحماية العمل في الخلفية.
-- **تحويل فوري إلى `.ts` أو `.mp4` وحفظ تلقائي:** دمج سريع بدون إعادة ترميز (`-c copy`) عبر `FFmpeg`، وحفظ تلقائي في مجلد **الملفات** (`/var/mobile/Documents/Grabby`) و/أو **الأستوديو (Photos)**.
-- **حماية الاستقرار والـ DRM:** حماية ضد تسرب الذاكرة (`GRWeakScriptMessageHandler`)، تجنب اعتراض طلبات الأداة الداخلية لمنع التعارض، واكتشاف المحتوى المشفر أو المحمي بـ DRM (FairPlay / Widevine) مع تنبيه واضح.
+Package: `com.grabby.tweak` · Version: 1.0.0
 
-## طريقة البناء عبر GitHub Actions
-1. ارفع محتويات هذا المجلد (بما فيها مجلد `.github`) إلى مستودع GitHub.
-2. افتح تبويب **Actions** في المستودع واضغط **Run workflow** (أو عند أي `push` على فرع `main`).
-3. بعد اكتمال البناء، حمّل ملف `.deb` من قسم **Artifacts**:
-   - `Grabby-Rootless-iOS16` لجيلبريك **Dopamine Rootless**.
-   - `Grabby-RootHide-iOS16` لجيلبريك **Dopamine RootHide** (كما أن نسخة Rootless تدعم `jbroot()` ديناميكياً وتعمل أيضاً عبر RootHide Patcher).
+## Features
 
-## متطلبات موصى بها على الآيفون
-- تثبيت حزمة **`ffmpeg`** من Sileo أو Zebra لتفعيل التغليف الفوري من `.ts` إلى `.mp4` ودمج بثوث `DASH` والترجمة المدمجة (Softsub).
+- **Media detection:** injected JavaScript in the main page and iframes observes `fetch`, `XMLHttpRequest`, `<video>`, `<audio>` and `<track>` elements, and native `NSURLSession` requests are monitored so request headers such as `Referer` and `User-Agent` can be reused.
+- **Formats:** MP4, HLS (`.m3u8`), DASH (`.mpd`), WEBM, MKV, MOV, audio files, and `.vtt` / `.srt` subtitles (VTT is converted to SRT).
+- **Quality selection:** reads HLS master playlists and shows resolution, duration and approximate size before downloading.
+- **Download options:** rename the file, copy the direct link, copy an `FFmpeg` or `cURL` command with headers, or open the stream in an external player.
+- **Fast, resilient downloads:** multi-connection downloads for HLS segments and MP4 ranges, automatic retries, pause/resume/cancel, and background execution time.
+- **Remux and save:** merges segments and remuxes to `.ts` or `.mp4` without re-encoding through `ffmpeg` when installed, and saves to Files (`Grabby` folder) and/or Photos.
+- **DRM awareness:** detects DRM-protected streams (FairPlay / Widevine) and shows a clear message instead of failing silently. Grabby does not decrypt DRM content.
+- **Settings pane:** a PreferenceLoader bundle (`GrabbyPrefs`) in the Settings app.
+- **Rootless and roothide paths:** `GRRootPath` resolves jailbreak paths so the same code works on both layouts.
+
+## Requirements
+
+- Jailbroken iOS 15–16 with ElleKit/Substrate and PreferenceLoader.
+- Recommended: the `ffmpeg` package from Sileo for remuxing to MP4, DASH downloads and embedded subtitles.
+
+## Build
+
+```bash
+export THEOS=~/theos
+make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+```
+
+The GitHub Actions workflow builds both variants. Prebuilt packages are on the [Releases](https://github.com/DOO2H/Grabby/releases) page:
+- `Grabby_1.0.0_roothide.deb`
+- `Grabby_1.0.0_rootless.deb`
+
+## Install
+
+1. Download the `.deb` for your jailbreak.
+2. Open it in **Sileo** and install.
+3. Respring.
+
+## Use
+
+1. Open a page with a video in **Safari**.
+2. Tap the floating **Grabby** button to open the sheet with detected media and downloads.
+3. Choose quality, subtitles, format and save location, then start the download.
+4. Adjust options in **Settings → Grabby**.
+
+Please only download media you have the right to save.
+
+---
+
+<div dir="rtl">
+
+# Grabby (بالعربية)
+
+تويك لالتقاط وتحميل الوسائط من Safari على أجهزة iOS 15–16 المجلبرة (Dopamine rootless وroothide). يكتشف الفيديو والصوت والترجمة في صفحات الويب، ويتيح اختيار الجودة والصيغة، ويحمّلها بعدة اتصالات إلى تطبيق الملفات أو الصور.
+
+## المميزات
+
+- **اكتشاف الوسائط:** JavaScript محقون في الصفحة والإطارات يراقب `fetch` و`XMLHttpRequest` وعناصر الفيديو والصوت والترجمة، مع مراقبة طلبات `NSURLSession` لإعادة استخدام الترويسات.
+- **الصيغ:** MP4 وHLS وDASH وWEBM وMKV وMOV وملفات الصوت والترجمة VTT/SRT (مع تحويل VTT إلى SRT).
+- **اختيار الجودة:** قراءة قوائم HLS الرئيسية وعرض الدقة والمدة والحجم التقريبي.
+- **خيارات التحميل:** تعديل الاسم، نسخ الرابط، نسخ أمر FFmpeg أو cURL مع الترويسات، أو الفتح في مشغل خارجي.
+- **تحميل سريع وثابت:** اتصالات متعددة، إعادة محاولة تلقائية، إيقاف مؤقت واستئناف وإلغاء، وعمل في الخلفية.
+- **الدمج والحفظ:** دمج المقاطع والتحويل إلى TS أو MP4 بدون إعادة ترميز عبر `ffmpeg` عند تثبيته، والحفظ في الملفات و/أو الصور.
+- **التعامل مع DRM:** يكتشف المحتوى المحمي ويعرض تنبيهاً واضحاً، ولا يقوم بفك تشفير DRM.
+- **صفحة إعدادات** في تطبيق الإعدادات.
+- **دعم rootless وroothide** عبر تحديد مسارات الجلبريك.
+
+## المتطلبات
+
+- جهاز مجلبر مع ElleKit/Substrate وPreferenceLoader.
+- يُنصح بتثبيت `ffmpeg` من Sileo.
+
+## البناء والتثبيت
+
+ابنِ الحزمة بأوامر القسم الإنجليزي، أو حمّل الحزمة الجاهزة من [Releases](https://github.com/DOO2H/Grabby/releases)، ثم افتحها في Sileo وثبّتها وأعد الـ Respring.
+
+## الاستخدام
+
+1. افتح صفحة فيها فيديو في **Safari**.
+2. اضغط زر **Grabby** العائم.
+3. اختر الجودة والترجمة والصيغة ومكان الحفظ وابدأ التحميل.
+
+يرجى تحميل الوسائط التي تملك حق حفظها فقط.
+
+</div>
